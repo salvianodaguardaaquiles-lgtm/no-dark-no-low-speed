@@ -1,66 +1,72 @@
 
--- NOVA PANEL
--- Roblox Studio - LocalScript
--- Coloque em StarterPlayerScripts
+-- NOVA PANEL V2
+-- LocalScript em StarterPlayerScripts
 
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local SPEED = 30
+local FLOAT_HEIGHT = 0
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "NovaPanel"
+gui.Name = "NovaPanelV2"
 gui.ResetOnSpawn = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(270, 240)
-frame.Position = UDim2.new(0.5, -135, 0.5, -120)
-frame.BackgroundColor3 = Color3.fromRGB(19, 17, 32)
+frame.Size = UDim2.fromOffset(290, 300)
+frame.Position = UDim2.new(0.5, -145, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(18, 16, 30)
 frame.Parent = gui
 
-Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 14)
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 16)
 
 local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(145, 85, 255)
+stroke.Color = Color3.fromRGB(150, 90, 255)
 stroke.Thickness = 2
 stroke.Parent = frame
 
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 48)
+title.Size = UDim2.new(1, 0, 0, 50)
 title.BackgroundTransparency = 1
-title.Text = "✦ NOVA PANEL"
-title.TextColor3 = Color3.fromRGB(190, 145, 255)
-title.TextSize = 22
+title.Text = "✦ NOVA PANEL V2"
+title.TextColor3 = Color3.fromRGB(195, 155, 255)
 title.Font = Enum.Font.GothamBold
+title.TextSize = 21
 title.Parent = frame
 
-local function createButton(text, y)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, -30, 0, 42)
-    button.Position = UDim2.fromOffset(15, y)
-    button.BackgroundColor3 = Color3.fromRGB(43, 35, 65)
-    button.TextColor3 = Color3.fromRGB(255, 255, 255)
-    button.TextSize = 14
-    button.Font = Enum.Font.GothamSemibold
-    button.Text = text
-    button.AutoButtonColor = true
-    button.Parent = frame
+local function button(text, y)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, -30, 0, 43)
+    b.Position = UDim2.fromOffset(15, y)
+    b.BackgroundColor3 = Color3.fromRGB(43, 34, 65)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.TextSize = 14
+    b.Font = Enum.Font.GothamSemibold
+    b.Text = text
+    b.Parent = frame
 
-    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
-    return button
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)
+    return b
 end
 
+-- FULL BRIGHT
+
 local bright = false
-local oldLighting = {}
+local originalLighting = {}
 
-local brightButton = createButton("☀  FULL BRIGHT: OFF", 65)
+local brightBtn = button("☀ FULL BRIGHT: OFF", 60)
 
-brightButton.MouseButton1Click:Connect(function()
+brightBtn.MouseButton1Click:Connect(function()
     bright = not bright
 
     if bright then
-        oldLighting = {
+        originalLighting = {
             Brightness = Lighting.Brightness,
             ClockTime = Lighting.ClockTime,
             GlobalShadows = Lighting.GlobalShadows
@@ -70,65 +76,162 @@ brightButton.MouseButton1Click:Connect(function()
         Lighting.ClockTime = 14
         Lighting.GlobalShadows = false
 
-        brightButton.Text = "☀  FULL BRIGHT: ON"
+        brightBtn.Text = "☀ FULL BRIGHT: ON"
     else
-        for property, value in pairs(oldLighting) do
+        for property, value in pairs(originalLighting) do
             Lighting[property] = value
         end
 
-        brightButton.Text = "☀  FULL BRIGHT: OFF"
+        brightBtn.Text = "☀ FULL BRIGHT: OFF"
     end
 end)
 
-local speedButton = createButton("⚡ SPEED: 50% (+)", 117)
+-- SPEED 30
 
 local speedEnabled = false
+local speedBtn = button("⚡ SPEED: OFF (30 WS)", 112)
 
 local function updateSpeed()
-    local character = player.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local char = player.Character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
 
-    if humanoid then
-        humanoid.WalkSpeed = speedEnabled and 24 or 16
+    if hum then
+        hum.WalkSpeed = speedEnabled and SPEED or 16
     end
 end
 
-speedButton.MouseButton1Click:Connect(function()
+speedBtn.MouseButton1Click:Connect(function()
     speedEnabled = not speedEnabled
     updateSpeed()
-
-    speedButton.Text = speedEnabled
-        and "⚡ SPEED: 25% ON"
-        or "⚡ SPEED: OFF"
+    speedBtn.Text = speedEnabled and "⚡ SPEED: ON" or "⚡ SPEED: OFF (30 WS)"
 end)
 
-player.CharacterAdded:Connect(function()
-    task.wait(1)
-    updateSpeed()
+-- FLOAT
+
+local floating = false
+local floatConnection
+
+local floatBtn = button("🪶 FLOAT: OFF", 164)
+
+floatBtn.MouseButton1Click:Connect(function()
+    floating = not floating
+
+    if floatConnection then
+        floatConnection:Disconnect()
+        floatConnection = nil
+    end
+
+    local char = player.Character
+    local root = char and char:FindFirstChild("HumanoidRootPart")
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+
+    if floating and root and hum then
+        local attachment = Instance.new("Attachment")
+        attachment.Parent = root
+
+        local velocity = Instance.new("LinearVelocity")
+        velocity.Attachment0 = attachment
+        velocity.RelativeTo = Enum.ActuatorRelativeTo.World
+        velocity.MaxForce = math.huge
+        velocity.VectorVelocity = Vector3.zero
+        velocity.Parent = root
+
+        hum.AutoRotate = false
+
+        floatConnection = RunService.RenderStepped:Connect(function()
+            if not root.Parent then return end
+
+            -- Mantém o personagem suspenso
+            local direction = Vector3.zero
+
+            if UIS:IsKeyDown(Enum.KeyCode.W) then
+                direction += camera.CFrame.LookVector
+            end
+
+            if UIS:IsKeyDown(Enum.KeyCode.S) then
+                direction -= camera.CFrame.LookVector
+            end
+
+            if UIS:IsKeyDown(Enum.KeyCode.A) then
+                direction -= camera.CFrame.RightVector
+            end
+
+            if UIS:IsKeyDown(Enum.KeyCode.D) then
+                direction += camera.CFrame.RightVector
+            end
+
+            if UIS:IsKeyDown(Enum.KeyCode.Space) then
+                direction += Vector3.yAxis
+            end
+
+            if UIS:IsKeyDown(Enum.KeyCode.LeftControl) then
+                direction -= Vector3.yAxis
+            end
+
+            velocity.VectorVelocity =
+                Vector3.new(direction.X, direction.Y, direction.Z).Unit * 30
+        end)
+
+        -- Guardamos os objetos para limpeza
+        floatBtn:SetAttribute("Floating", true)
+        char:SetAttribute("NovaFloat", true)
+
+        floatBtn.Text = "🪶 FLOAT: ON"
+    else
+        if char then
+            char:SetAttribute("NovaFloat", false)
+            local humanoid = char:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.AutoRotate = true
+            end
+
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if root then
+                for _, obj in ipairs(root:GetChildren()) do
+                    if obj:IsA("LinearVelocity") then
+                        obj:Destroy()
+                    elseif obj:IsA("Attachment") then
+                        obj:Destroy()
+                    end
+                end
+            end
+        end
+
+        floatBtn.Text = "🪶 FLOAT: OFF"
+    end
 end)
 
-local minimize = createButton("—  MINIMIZAR", 169)
+-- MINIMIZAR
 
-minimize.MouseButton1Click:Connect(function()
-    frame.Visible = false
-end)
+local minimizeBtn = button("— MINIMIZAR", 216)
 
 local reopen = Instance.new("TextButton")
-reopen.Size = UDim2.fromOffset(48, 48)
-reopen.Position = UDim2.new(0, 15, 0.5, 0)
-reopen.BackgroundColor3 = Color3.fromRGB(100, 55, 180)
+reopen.Size = UDim2.fromOffset(55, 55)
+reopen.Position = UDim2.new(0, 20, 0.5, 0)
+reopen.BackgroundColor3 = Color3.fromRGB(110, 65, 190)
 reopen.Text = "✦"
-reopen.TextSize = 24
+reopen.TextSize = 25
 reopen.TextColor3 = Color3.new(1, 1, 1)
 reopen.Visible = false
 reopen.Parent = gui
+
 Instance.new("UICorner", reopen).CornerRadius = UDim.new(1, 0)
 
-minimize.MouseButton1Click:Connect(function()
+minimizeBtn.MouseButton1Click:Connect(function()
+    frame.Visible = false
     reopen.Visible = true
 end)
 
 reopen.MouseButton1Click:Connect(function()
     frame.Visible = true
     reopen.Visible = false
+end)
+
+-- RESPAWN
+
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+    updateSpeed()
+    floating = false
+    floatBtn.Text = "🪶 FLOAT: OFF"
 end)
