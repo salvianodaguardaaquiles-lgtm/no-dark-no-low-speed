@@ -80,7 +80,7 @@ brightButton.MouseButton1Click:Connect(function()
     end
 end)
 
-local speedButton = createButton("⚡ SPEED: 25% (+)", 117)
+local speedButton = createButton("⚡ SPEED: 50% (+)", 117)
 
 local speedEnabled = false
 
@@ -89,7 +89,7 @@ local function updateSpeed()
     local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 
     if humanoid then
-        humanoid.WalkSpeed = speedEnabled and 20 or 16
+        humanoid.WalkSpeed = speedEnabled and 24 or 16
     end
 end
 
