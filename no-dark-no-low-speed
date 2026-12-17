@@ -1,0 +1,134 @@
+
+-- NOVA PANEL
+-- Roblox Studio - LocalScript
+-- Coloque em StarterPlayerScripts
+
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NovaPanel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(270, 240)
+frame.Position = UDim2.new(0.5, -135, 0.5, -120)
+frame.BackgroundColor3 = Color3.fromRGB(19, 17, 32)
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 14)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(145, 85, 255)
+stroke.Thickness = 2
+stroke.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 48)
+title.BackgroundTransparency = 1
+title.Text = "✦ NOVA PANEL"
+title.TextColor3 = Color3.fromRGB(190, 145, 255)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.Parent = frame
+
+local function createButton(text, y)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(1, -30, 0, 42)
+    button.Position = UDim2.fromOffset(15, y)
+    button.BackgroundColor3 = Color3.fromRGB(43, 35, 65)
+    button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamSemibold
+    button.Text = text
+    button.AutoButtonColor = true
+    button.Parent = frame
+
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 9)
+    return button
+end
+
+local bright = false
+local oldLighting = {}
+
+local brightButton = createButton("☀  FULL BRIGHT: OFF", 65)
+
+brightButton.MouseButton1Click:Connect(function()
+    bright = not bright
+
+    if bright then
+        oldLighting = {
+            Brightness = Lighting.Brightness,
+            ClockTime = Lighting.ClockTime,
+            GlobalShadows = Lighting.GlobalShadows
+        }
+
+        Lighting.Brightness = 3
+        Lighting.ClockTime = 14
+        Lighting.GlobalShadows = false
+
+        brightButton.Text = "☀  FULL BRIGHT: ON"
+    else
+        for property, value in pairs(oldLighting) do
+            Lighting[property] = value
+        end
+
+        brightButton.Text = "☀  FULL BRIGHT: OFF"
+    end
+end)
+
+local speedButton = createButton("⚡ SPEED: 25% (+)", 117)
+
+local speedEnabled = false
+
+local function updateSpeed()
+    local character = player.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+
+    if humanoid then
+        humanoid.WalkSpeed = speedEnabled and 20 or 16
+    end
+end
+
+speedButton.MouseButton1Click:Connect(function()
+    speedEnabled = not speedEnabled
+    updateSpeed()
+
+    speedButton.Text = speedEnabled
+        and "⚡ SPEED: 25% ON"
+        or "⚡ SPEED: OFF"
+end)
+
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+    updateSpeed()
+end)
+
+local minimize = createButton("—  MINIMIZAR", 169)
+
+minimize.MouseButton1Click:Connect(function()
+    frame.Visible = false
+end)
+
+local reopen = Instance.new("TextButton")
+reopen.Size = UDim2.fromOffset(48, 48)
+reopen.Position = UDim2.new(0, 15, 0.5, 0)
+reopen.BackgroundColor3 = Color3.fromRGB(100, 55, 180)
+reopen.Text = "✦"
+reopen.TextSize = 24
+reopen.TextColor3 = Color3.new(1, 1, 1)
+reopen.Visible = false
+reopen.Parent = gui
+Instance.new("UICorner", reopen).CornerRadius = UDim.new(1, 0)
+
+minimize.MouseButton1Click:Connect(function()
+    reopen.Visible = true
+end)
+
+reopen.MouseButton1Click:Connect(function()
+    frame.Visible = true
+    reopen.Visible = false
+end)
